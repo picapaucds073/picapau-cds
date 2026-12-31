@@ -279,6 +279,10 @@ async function main() {
   const crossAccess = await call('GET', `/api/albums/${albumId}`, { cookie: secondArtistCookie });
   assert.equal(crossAccess.status, 403, 'artista não pode ver lançamento de outro artista');
 
+  const otherArtistRoyalties = await call('GET', '/api/royalties', { cookie: secondArtistCookie });
+  assert.equal(otherArtistRoyalties.status, 200, 'outro artista acessa seus próprios royalties');
+  assert.equal(otherArtistRoyalties.data.entries.length, 0, 'royalties de um artista não aparecem para outro artista');
+
   const deactivate = await call('PATCH', `/api/admin/artists/${adminCreated.data.artist.id}`, {
     cookie: adminCookie,
     body: { status: 'inativo' },
@@ -313,10 +317,6 @@ async function main() {
   assert.equal(artistRoyalties.data.summary.pending, 70);
   assert.equal(artistRoyalties.data.summary.paid, 0);
 
-  const otherArtistRoyalties = await call('GET', '/api/royalties', { cookie: secondArtistCookie });
-  // segundo artista foi desativado -> sessão inválida -> 401; garante isolamento de qualquer forma
-  assert.ok([401, 403].includes(otherArtistRoyalties.status) || otherArtistRoyalties.data.entries.length === 0);
-
   const pay = await call('PATCH', `/api/admin/royalties/${royaltyId}/pay`, { cookie: adminCookie, body: {} });
   assert.equal(pay.status, 200);
 
@@ -341,8 +341,10 @@ async function main() {
   assert.equal(artistReports.data.totals.royaltyPaid, 70);
   assert.ok(artistReports.data.topTracks.length >= 1);
 
-  const artistRoyaltiesList = await call('GET', '/api/royalties', { cookie: adminCookie });
-  assert.equal(artistRoyaltiesList.status, 403, 'admin não usa a rota do artista');
+  const adminRoyaltiesList = await call('GET', '/api/royalties', { cookie: adminCookie });
+  assert.equal(adminRoyaltiesList.status, 200, 'admin lista os royalties de todos os artistas');
+  assert.equal(adminRoyaltiesList.data.entries.length, 1);
+  assert.equal(adminRoyaltiesList.data.summary.paid, 70);
 
   const artistReportsByAdmin = await call('GET', '/api/artist/reports', { cookie: adminCookie });
   assert.equal(artistReportsByAdmin.status, 403);
