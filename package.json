@@ -19,10 +19,10 @@
     "sql.js": "^1.13.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^5.1.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.4",
-    "vite": "^7.1.12"
+    "vite": "^8.4.6"
   }
 }
