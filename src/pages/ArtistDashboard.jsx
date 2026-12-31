@@ -108,7 +108,7 @@ export default function ArtistDashboard() {
 
       <div className="card">
         <h2 className="card-title">Evolução mensal de royalties</h2>
-        <BarChart data={monthly} valueKey="amount" labelKey="month" />
+        <BarChart data={monthly} valueKey="artist_amount" labelKey="month" />
       </div>
     </div>
   );
