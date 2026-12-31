@@ -6,7 +6,7 @@ import { Icon, BrandMark } from './Icon.jsx';
 const NAV = {
   artist: [
     {
-      group: 'Área do artista',
+      label: 'Área do artista',
       items: [
         { to: '/app', label: 'Visão geral', icon: 'dashboard', end: true },
         { to: '/app/lancamentos', label: 'Lançamentos', icon: 'disc' },
@@ -16,13 +16,13 @@ const NAV = {
       ],
     },
     {
-      group: 'Conta',
+      label: 'Conta',
       items: [{ to: '/app/perfil', label: 'Perfil do artista', icon: 'user' }],
     },
   ],
   admin: [
     {
-      group: 'Administração',
+      label: 'Administração',
       items: [
         { to: '/admin', label: 'Visão geral', icon: 'dashboard', end: true },
         { to: '/admin/lancamentos', label: 'Lançamentos', icon: 'disc' },
@@ -70,24 +70,24 @@ export default function AppLayout({ variant }) {
 
   return (
     <div className="shell">
-      <div className={`sidebar-backdrop${open ? ' open' : ''}`} onClick={() => setOpen(false)} />
+      {open ? <div className="sidebar-overlay" onClick={() => setOpen(false)} /> : null}
       <aside className={`sidebar${open ? ' open' : ''}`}>
         <div className="sidebar-head">
           <Link to="/" className="brand">
             <BrandMark />
-            <span className="brand-text">
-              PICAPAU<small>CDs · distribuição digital</small>
+            <span>
+              PICAPAU<small>CDs · música digital</small>
             </span>
           </Link>
-          <button type="button" className="icon-btn side-close" onClick={() => setOpen(false)} aria-label="Fechar menu">
-            <Icon name="close" />
+          <button type="button" className="sidebar-close" onClick={() => setOpen(false)} aria-label="Fechar menu">
+            <Icon name="close" size={16} />
           </button>
         </div>
 
-        <nav className="sidebar-nav" aria-label="Menu principal">
+        <nav className="side-nav" aria-label="Menu principal">
           {NAV[variant].map((group) => (
-            <div key={group.group}>
-              <span className="side-group">{group.group}</span>
+            <div key={group.label}>
+              <span className="side-label">{group.label}</span>
               {group.items.map((item) => (
                 <NavLink
                   key={item.to}
@@ -103,30 +103,34 @@ export default function AppLayout({ variant }) {
           ))}
         </nav>
 
-        <div className="sidebar-user">
-          <span className="avatar">{initials}</span>
-          <div className="list-main">
-            <strong>{user?.name}</strong>
-            <span className="small muted">{user?.role === 'admin' ? 'Administrador' : user?.artist?.name || 'Artista'}</span>
+        <div className="sidebar-foot">
+          <div className="user-box">
+            <span className="avatar">{initials}</span>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <strong>{user?.name}</strong>
+              <span>{user?.role === 'admin' ? 'Administrador' : user?.artist?.name || 'Artista'}</span>
+            </div>
           </div>
-          <button type="button" className="icon-btn" onClick={handleLogout} title="Sair" aria-label="Sair da conta">
-            <Icon name="logout" />
+          <button type="button" className="btn btn-ghost btn-sm btn-block" onClick={handleLogout}>
+            <Icon name="logout" size={16} /> Sair da conta
           </button>
         </div>
       </aside>
 
       <div className="main">
         <header className="topbar">
-          <button type="button" className="icon-btn menu-btn" onClick={() => setOpen(true)} aria-label="Abrir menu">
-            <Icon name="menu" />
-          </button>
-          <div className="page-title">
-            <h1>{active.label}</h1>
-            <span className="small muted">{variant === 'admin' ? 'Painel administrativo' : 'Área do artista'}</span>
+          <div className="topbar-left">
+            <button type="button" className="menu-toggle" onClick={() => setOpen(true)} aria-label="Abrir menu">
+              <Icon name="menu" />
+            </button>
+            <div>
+              <h1>{active.label}</h1>
+              <p>{variant === 'admin' ? 'Painel administrativo' : 'Área do artista'}</p>
+            </div>
           </div>
           <div className="topbar-actions">
-            <span className={`badge ${variant === 'admin' ? 'badge-vermelho' : 'badge-branco'}`}>
-              {variant === 'admin' ? 'Admin' : 'Artista'}
+            <span className={`badge ${variant === 'admin' ? 'badge-red' : 'badge-aprovado'}`}>
+              {variant === 'admin' ? 'Administrador' : 'Artista'}
             </span>
           </div>
         </header>
