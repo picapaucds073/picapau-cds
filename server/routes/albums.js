@@ -107,6 +107,16 @@ router.post('/', requireAuth, (req, res) => {
   res.status(201).json({ album: albumView(loadAlbum(created.id)) });
 });
 
+router.get('/tracks', requireAuth, (req, res) => {
+  const base = `SELECT t.*, al.title AS album_title, al.status AS album_status, ar.name AS artist_name
+                  FROM tracks t JOIN albums al ON al.id = t.album_id JOIN artists ar ON ar.id = t.artist_id`;
+  const rows =
+    req.user.role === 'admin'
+      ? all(`${base} ORDER BY ar.name, al.title, t.track_number`)
+      : all(`${base} WHERE t.artist_id = ? ORDER BY al.updated_at DESC, t.track_number`, [req.user.artist?.id || 0]);
+  res.json({ tracks: rows.map((t) => ({ ...t, audio_url: t.audio ? `/media/${t.audio}` : null })) });
+});
+
 router.get('/:id', requireAuth, (req, res) => {
   const album = loadAlbum(req.params.id);
   assertAccess(req, album);
