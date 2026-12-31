@@ -40,7 +40,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/media', express.static(MEDIA_DIR, { fallthrough: false, maxAge: '7d', index: false }));
 
 app.use('/api/auth', authRoutes);
-app.use('/api', albumRoutes);
+app.use('/api/albums', albumRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', financeRoutes);
 app.use('/api/public', publicRoutes);
