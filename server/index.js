@@ -5,6 +5,7 @@ import multer from 'multer';
 import { fileURLToPath } from 'node:url';
 import { PORT, MEDIA_DIR } from './config.js';
 import { initDb } from './db.js';
+import { seedDemo } from './seed.js';
 import { HttpError } from './http.js';
 import { loadUser } from './auth.js';
 import authRoutes from './routes/auth.js';
@@ -18,6 +19,9 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 
 await initDb();
+if (process.env.NODE_ENV !== 'test' && process.env.SEED_DEMO !== '0') {
+  await seedDemo();
+}
 
 const app = express();
 app.disable('x-powered-by');
